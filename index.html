@@ -97,7 +97,8 @@ figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;co
 #how h3{margin:0;font-size:clamp(23px,2.4vw,36px);line-height:1.15;letter-spacing:-.03em;font-weight:600}
 #how p{margin:0;color:var(--soft);font-size:18px;max-width:30em}
 #end{background:var(--ink);color:#fff;display:grid;gap:32px;justify-items:start}
-#end .cta{background:#fff;color:var(--ink)}#end small{font-size:15px;color:#b9c0c4;margin-top:clamp(40px,8vw,110px)}
+#end .cta{background:#fff;color:var(--ink)}#end .soc{margin:0;display:flex;gap:28px;font-size:18px}#end .soc a{color:#fff;padding:10px 0;text-underline-offset:6px}
+#end small{font-size:15px;color:#b9c0c4;margin-top:clamp(40px,8vw,110px)}
 @media(max-width:1180px){
  #dock{grid-template-columns:minmax(0,1fr) auto}
  #zones{display:flex;gap:4px;grid-column:1/-1;overflow-x:auto;scrollbar-width:none}
@@ -138,7 +139,7 @@ figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;co
 <li><h3>Telegram'da yuborasiz</h3><p>Tanlaganlaringiz tayyor xabar bo'ladi, faqat yuborasiz.</p></li>
 <li><h3>Usta bilan kelishasiz</h3><p>O'lcham, narx va muddatni usta shu yerning o'zida yozib beradi.</p></li></ol></div></section>
 </main>
-<section class="big" id="end"><h2>O'z xonangizni yig'ib ko'ring</h2><a class="cta" href="#tanlash">Rang tanlash</a><small>Namuna Mebel: ko'rsatish uchun qilingan namuna sayt. Rasmlar sun'iy intellektda chizilgan.</small></section>
+<section class="big" id="end"><h2>O'z xonangizni yig'ib ko'ring</h2><a class="cta" href="#tanlash">Rang tanlash</a><p class="soc"><a href="https://t.me/abdurahm0n_1" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/abdurahmon.tu" target="_blank" rel="noopener">Instagram</a></p><small>Namuna Mebel: ko'rsatish uchun qilingan namuna sayt. Rasmlar sun'iy intellektda chizilgan.</small></section>
 <dialog id="dlg" aria-labelledby="dt"><div id="sheet"><img id="shot" alt="Siz tanlagan ko'rinish"><div>
 <h2 id="dt">Siz tanlagan ko'rinish</h2><dl id="sum"></dl>
 <label for="size">Xona o'lchami (ixtiyoriy)<input id="size" placeholder="Masalan: 4 x 3 metr" autocomplete="off"></label>
@@ -148,7 +149,7 @@ figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;co
 <script>
 {
 // ==== Sozlash: mebelchining Telegram nomi (@ belgisiz). Bo'sh bo'lsa, kimga yuborishni mijoz o'zi tanlaydi. ====
-const MASTER='';
+const MASTER='abdurahm0n_1';
 
 const $=id=>document.getElementById(id);
 // colour option: [name, r,g,b]; material: [name, r,g,b, kind, swatch]; kind 1 = photo of the material toned to rgb, 2 = photo stone, 3 = original photo tinted
