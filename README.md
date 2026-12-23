@@ -11,6 +11,8 @@ Skroll qilganda eski xona ta'mirlanadi, mebellar birma-bir joyiga tushadi, keyin
   `-qism.webp` har mebelning chegarasi. Mebel qayerdan tushishi: `FALL`, navbati: `TURN`.
 - `-tun.webp` kechki ko'rinish, `ichi-*.webp` mebel ichining yaqin rasmlari.
 - Tayyor to'plamlar: `LOOKS`, rasmlari `img/toplam-<raqam>.webp`.
+- Kirish sahnasi: `kirish-xona.webp` bo'sh xona, `kirish-*.webp` har mebel alohida qatlam, `kirish-tayyor.webp` tayyor rasm.
+- Sayt palitrasi: `:root` ichida (`--bg` krem, `--acc` terrakota, `--deep` feruza).
 - Ranglar: `PAINT`, `WOOD`, `HIDE`, `STONE`, `WALL`. Skrolldagi ketma-ketlik: `STEPS`.
 
 Vercel: Add New, Project, shu repo, Framework Preset "Other", Deploy.

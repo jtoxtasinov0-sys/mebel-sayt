@@ -2,14 +2,14 @@
 <html lang="uz"><head><meta charset="utf-8">
 <title>Mebel rang tanlash</title>
 <meta name="description" content="Oshxona, mehmonxona, yotoqxona va garderob mebelining rangini va toshini rasmda sinab ko'ring, yoqqanini Telegram'da yuboring.">
-<meta name="theme-color" content="#f7f8f8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315181a'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A scrolling furniture website in Uzbek with an interactive colour configurator. As the visitor scrolls, an old empty room is renovated and the furniture lands piece by piece, for a kitchen, living room, bedroom and dressing room; then they pick the furniture, stone and wall colours themselves and send the choice on Telegram. Minimal white page, large type; a kitchen planner or room visualizer.">
+<meta name="theme-color" content="#f8f2ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23b5501f'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A scrolling furniture website in Uzbek with an interactive colour configurator. As the visitor scrolls, an old empty room is renovated and the furniture lands piece by piece, for a kitchen, living room, bedroom and dressing room; then they pick the furniture, stone and wall colours themselves and send the choice on Telegram. Warm cream, terracotta and teal page, large type; a kitchen planner or room visualizer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f7f8f8;--ink:#15181a;--soft:#5b6266;--line:#dcdfe1}
+:root{color-scheme:light;--bg:#f8f2ea;--ink:#2a211b;--soft:#6d5f54;--line:#e3d7c9;--acc:#b5501f;--deep:#123a44}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -19,11 +19,32 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-c
 header b{font-size:19px;letter-spacing:-.02em;white-space:nowrap}
 header div{display:flex;gap:28px;margin-left:auto}
 header div a{color:var(--soft);text-decoration:none;line-height:44px}header div a:hover{color:var(--ink)}
-h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:600;margin:0;text-wrap:balance}
-#hero{padding:clamp(28px,6vh,72px) max(16px,4vw) clamp(28px,5vh,56px);display:grid;gap:22px;justify-items:start}
-#hero h1{font-size:clamp(40px,6.3vw,96px);max-width:13em}
-#hero p{margin:0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:34em}
-#hero h1 i{display:inline-block;font-style:normal;animation:rise .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*60ms)}
+h1,h2,#say,#soat{font-family:'Gilda Display',Georgia,serif}
+h1,h2{letter-spacing:-.02em;line-height:1.08;font-weight:400;margin:0;text-wrap:balance}
+#hero{position:relative;height:calc(100svh - 64px);min-height:540px;overflow:hidden;background:#dccbb7}
+#xona,#xona img{position:absolute;inset:0;width:100%;height:100%}
+#xona{transform-origin:70% 80%}
+#xona img{object-fit:cover;object-position:100% 78%}
+#xona::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f8f2ead9,#f8f2ea8c 34%,#f8f2ea00 58%)}
+#hero .t{position:relative;z-index:1;padding:clamp(40px,11vh,120px) max(16px,4vw) 0;display:grid;gap:22px;justify-items:start}
+#hero h1{font-size:clamp(42px,5.9vw,96px);max-width:9.5em}
+#hero p{margin:0;font-size:clamp(17px,1.4vw,20px);color:#51443a;max-width:27em}
+#hero h1 i{display:inline-block;font-style:normal;animation:rise .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*70ms + .1s)}
+#hero p,#hero .cta{animation:rise .9s cubic-bezier(.16,1,.3,1) .55s both}#hero .cta{animation-delay:.7s}
+/* the room furnishes itself when the page opens */
+#xona .m{opacity:0;will-change:transform,opacity}
+#xona.go{animation:near 3s cubic-bezier(.16,1,.3,1) both}
+#xona.go .m{animation:land 1.1s cubic-bezier(.2,.9,.25,1) calc(.25s + var(--n)*.27s) both}
+#xona.go .m:last-child{animation:show .8s ease 2.35s both}
+@keyframes near{from{transform:scale(1.09)}}
+@keyframes land{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0))}45%{opacity:1}to{opacity:1;transform:none}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+/* quick way into a room */
+#tez{overflow:visible;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);margin:-58px max(16px,4vw) clamp(48px,8vw,110px)}
+#tez button{height:auto;border-radius:18px;padding:12px;background:#fffaf4;color:var(--ink);box-shadow:0 18px 40px -22px #5a3a2280;display:flex;align-items:center;gap:16px;text-align:left;font-size:18px;font-weight:700;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+#tez button:hover{transform:translateY(-6px)}
+#tez img{width:92px;height:92px;border-radius:12px;object-fit:cover;flex:none}
+#tez span{display:block;font-size:15px;font-weight:500;color:var(--acc)}
 @keyframes rise{from{opacity:0;transform:translateY(.5em)}}
 #story{position:relative}
 #stage{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;clip-path:inset(0 calc(var(--in,1)*4vw) round calc(var(--in,1)*28px))}
@@ -35,7 +56,7 @@ h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:600;margin:0;text-wrap
 #cap p{margin:0;font-size:18px;color:var(--soft)}
 #cap ul{list-style:none;margin:0;padding:0;display:flex;gap:12px 32px}
 #cap li{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;font-weight:700;line-height:1.25}
-#cap li span{grid-row:1/3;width:44px;height:44px;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #15181a24}
+#cap li span{grid-row:1/3;width:44px;height:44px;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #2a211b24}
 #cap li small{font-size:14px;font-weight:500;color:var(--soft)}
 #cap.sw>*{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
 .cfg #cap,#stage:not(.cfg) #dock{opacity:0;visibility:hidden;transform:translateY(14px)}
@@ -43,14 +64,14 @@ h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:600;margin:0;text-wrap
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav button{flex:none;border:0;background:none;padding:0 16px;height:44px;border-radius:22px;color:var(--soft);cursor:pointer;transition:background .3s,color .3s}
 nav button:hover{color:var(--ink)}
-nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+nav button[aria-pressed=true]{background:var(--deep);color:#fff}
 #auto{border:1px solid var(--line);background:none;height:44px;padding:0 18px;border-radius:22px;cursor:pointer;white-space:nowrap}
 #auto:hover{border-color:var(--ink)}
-#view{position:relative;overflow:hidden;background:#cfd2d3}
+#view{position:relative;overflow:hidden;background:#e4d9cc}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
-#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;justify-items:center;text-align:center;padding:16px;background:#e4e6e7;transition:opacity .7s}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;justify-items:center;text-align:center;padding:16px;background:#efe6db;transition:opacity .7s}
 #load.off{opacity:0;pointer-events:none}
-#bar{width:200px;height:2px;background:#c3c7c9}#bar i{display:block;height:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+#bar{width:200px;height:2px;background:#d8c9b8}#bar i{display:block;height:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
 #dock{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:16px clamp(20px,3vw,52px);align-items:end;padding:12px max(16px,4vw) 18px}
 fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:9px;font-size:15px;color:var(--soft);white-space:nowrap}
@@ -58,29 +79,29 @@ legend b{color:var(--ink);font-weight:700;margin-left:6px}
 .row{display:flex;gap:7px}
 .row label{position:relative;flex:none;width:44px;height:44px;cursor:pointer}
 .row input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.row span{display:block;height:100%;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #15181a24;transition:transform .45s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.row span{display:block;height:100%;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #2a211b24;transition:transform .45s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
 .row label:hover span{transform:translateY(-3px)}
-.row input:checked+span{transform:scale(.8);box-shadow:inset 0 0 0 1px #15181a24,0 0 0 4px var(--bg),0 0 0 6px var(--ink)}
+.row input:checked+span{transform:scale(.8);box-shadow:inset 0 0 0 1px #2a211b24,0 0 0 4px var(--bg),0 0 0 6px var(--ink)}
 .row input:focus-visible+span{outline:2px solid var(--ink);outline-offset:8px}
-.cta{height:52px;border:0;border-radius:26px;background:var(--ink);color:#fff;font-weight:700;padding:0 26px;cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s;text-decoration:none;display:inline-grid;place-items:center}
-.cta:hover{background:#2c3236}.cta:active{transform:scale(.98)}
+.cta{height:52px;border:0;border-radius:26px;background:var(--acc);color:#fff;font-weight:700;padding:0 26px;cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s;text-decoration:none;display:inline-grid;place-items:center}
+.cta:hover{background:#983f15}.cta:active{transform:scale(.98)}
 #order{justify-self:end}
 #zones{display:none}
 dialog{border:0;padding:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
-dialog::backdrop{background:#15181a99}
+dialog::backdrop{background:#2a211b99}
 dialog[open]{animation:up .5s cubic-bezier(.16,1,.3,1)}
 @keyframes up{from{opacity:0;transform:translateY(28px)}}
 #sheet{display:grid;grid-template-columns:1.1fr 1fr}
 #shot{width:100%;height:100%;object-fit:cover;min-height:200px}
 #sheet>div{padding:26px;display:grid;gap:16px;align-content:start}
-#sheet h2{font-size:26px;line-height:1.15;letter-spacing:-.02em}
+#sheet h2{font-size:30px;line-height:1.15}
 dl{margin:0;display:grid;gap:8px}dl div{display:flex;justify-content:space-between;gap:16px}dt{color:var(--soft)}dd{margin:0;font-weight:700;text-align:right}
 #sheet label{display:grid;gap:6px}
-#size{height:48px;border:1px solid #8b9397;border-radius:12px;background:#fff;padding:0 14px;width:100%}
+#size{height:48px;border:1px solid #a08f80;border-radius:12px;background:#fff;padding:0 14px;width:100%}
 .ghost{height:44px;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .two{display:flex;justify-content:space-between;gap:8px}
 section.big{padding:clamp(80px,13vw,190px) max(16px,4vw)}
-#say{font-size:clamp(32px,5.2vw,80px);line-height:1.12;letter-spacing:-.045em;font-weight:600;margin:0;max-width:15em}
+#say{font-size:clamp(32px,5.2vw,80px);line-height:1.18;letter-spacing:-.02em;font-weight:400;margin:0;max-width:16em}
 #say i{font-style:normal;opacity:calc(.16 + .84*var(--o,1))}
 #mats{padding:0 max(16px,4vw);display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:clamp(12px,1.6vw,24px);align-items:end}
 figure{margin:0}
@@ -93,13 +114,13 @@ figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;co
 #how h2,#end h2{font-size:clamp(36px,5.4vw,84px)}
 #how ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
 #how li{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;padding:clamp(20px,2.6vw,36px) 0;position:relative}
-#how li::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--ink);transform-origin:0 0;transform:scaleX(var(--p,1))}
+#how li::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--acc);transform-origin:0 0;transform:scaleX(var(--p,1))}
 #how h3{margin:0;font-size:clamp(23px,2.4vw,36px);line-height:1.15;letter-spacing:-.03em;font-weight:600}
 #how p{margin:0;color:var(--soft);font-size:18px;max-width:30em}
 section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
 .lead{margin:18px 0 0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:34em}
 /* before and after */
-#ba{position:relative;margin-top:clamp(28px,4vw,56px);aspect-ratio:16/9;max-height:78svh;width:100%;border-radius:28px;overflow:hidden;background:#cfd2d3;--x:50%}
+#ba{position:relative;margin-top:clamp(28px,4vw,56px);aspect-ratio:16/9;max-height:78svh;width:100%;border-radius:28px;overflow:hidden;background:#e4d9cc;--x:50%}
 #ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #ba #old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 #ba::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
@@ -109,17 +130,17 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
 #ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2;-webkit-appearance:none;appearance:none}
 #ba input::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:100%}#ba input::-moz-range-thumb{width:56px;height:100%;border:0}
 #ba:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
-#ba span{position:absolute;bottom:18px;padding:8px 16px;border-radius:20px;background:#15181acc;color:#fff;font-size:16px;pointer-events:none}
-#baTabs{margin-top:18px}#oldin{scroll-margin-top:110px}
+#ba span{position:absolute;bottom:18px;padding:8px 16px;border-radius:20px;background:#2a211bcc;color:#fff;font-size:16px;pointer-events:none}
+#baTabs{margin-top:18px}#oldin,#buyurtma{scroll-margin-top:110px}
 /* day turns into night */
 #tun{height:260vh;margin-top:clamp(80px,13vw,190px)}
-#tun>div{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:color-mix(in srgb,var(--ink) calc(clamp(0,(var(--q,0) - .4)*12,1)*100%),var(--bg));color:color-mix(in srgb,#fff calc(clamp(0,(var(--q,0) - .4)*12,1)*100%),var(--ink))}
+#tun>div{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:color-mix(in srgb,var(--deep) calc(clamp(0,(var(--q,0) - .4)*12,1)*100%),var(--bg));color:color-mix(in srgb,#fff calc(clamp(0,(var(--q,0) - .4)*12,1)*100%),var(--ink))}
 #tun figure{position:relative;overflow:hidden}
 #tun img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 #tun img+img{--m:calc(var(--q,0)*135%);-webkit-mask-image:radial-gradient(circle farthest-corner at 21% 40%,#000 calc(var(--m) - 34%),#0000 var(--m));mask-image:radial-gradient(circle farthest-corner at 21% 40%,#000 calc(var(--m) - 34%),#0000 var(--m))}
 #tun .t{display:flex;justify-content:space-between;align-items:center;gap:12px 32px;padding:clamp(16px,2.6vw,36px) max(16px,4vw)}
 #tun h2{font-size:clamp(28px,4vw,60px)}
-#soat{font-size:clamp(40px,6vw,92px);font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+#soat{font-size:clamp(40px,6vw,92px);font-weight:400;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
 /* inside the furniture: the row slides sideways while the page scrolls */
 #ichi{position:relative}
 #ichi>div{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;align-content:center;gap:clamp(24px,4vh,48px);overflow:hidden}
@@ -131,7 +152,7 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
 /* ready-made looks */
 #toplar{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,48px) clamp(12px,1.6vw,24px);margin-top:clamp(28px,4vw,56px)}
 #toplar button{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}
-#toplar i{display:block;overflow:hidden;border-radius:20px;aspect-ratio:16/10;margin-bottom:14px;background:#cfd2d3}
+#toplar i{display:block;overflow:hidden;border-radius:20px;aspect-ratio:16/10;margin-bottom:14px;background:#e4d9cc}
 #toplar img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
 #toplar button:hover img{transform:scale(1.05)}
 #toplar span{display:block;font-size:16px;font-weight:500;letter-spacing:0;color:var(--soft)}
@@ -143,10 +164,11 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
 #savol summary::after{content:"+";font-weight:500;font-size:1.3em;line-height:1;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 #savol details[open] summary::after{transform:rotate(45deg)}
 #savol details p{margin:0;padding:0 0 26px;font-size:18px;color:var(--soft);max-width:34em}
-#end{background:linear-gradient(90deg,#15181ad9,#15181a73 60%,#15181a1f),url(img/oshxona-tun.webp) 50% 60%/cover,var(--ink);min-height:100svh;align-content:center;color:#fff;display:grid;gap:32px;justify-items:start}
-#end .cta{background:#fff;color:var(--ink)}#end .soc{margin:0;display:flex;gap:28px;font-size:18px}#end .soc a{color:#fff;padding:10px 0;text-underline-offset:6px}
-#end small{font-size:15px;color:#d5dadd;margin-top:clamp(40px,8vw,110px);max-width:34em}
-@media(max-width:1180px){
+#end{background:linear-gradient(90deg,#123a44e6,#123a4480 60%,#123a4414),url(img/oshxona-tun.webp) 50% 60%/cover,var(--ink);min-height:100svh;align-content:center;color:#fff;display:grid;gap:32px;justify-items:start}
+#end .cta{background:#fff;color:var(--deep)}#end .cta:hover{background:#f8f2ea}#end .soc{margin:0;display:flex;gap:28px;font-size:18px}#end .soc a{color:#fff;padding:10px 0;text-underline-offset:6px}
+#end small{font-size:15px;color:#f0e4d6;margin-top:clamp(40px,8vw,110px);max-width:34em}
+@media(min-width:1361px) and (max-width:1700px){.row{gap:5px}.row label{width:36px;height:36px}.row span{border-radius:10px}#dock{column-gap:26px}}
+@media(max-width:1360px){
  #dock{grid-template-columns:minmax(0,1fr) auto}
  #zones{display:flex;gap:4px;grid-column:1/-1;overflow-x:auto;scrollbar-width:none}
  #zones button{flex:none;border:0;background:none;height:44px;padding:0 14px 0 0;color:var(--soft);cursor:pointer}
@@ -154,8 +176,19 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
  fieldset{display:none}fieldset.on{display:block;overflow:hidden}
  .row{overflow-x:auto;padding:6px;margin:-6px;scrollbar-width:none}
 }
+@media(max-width:1100px){
+ header div{display:none}
+ #tez button{flex-direction:column;align-items:stretch;gap:10px;padding:8px 8px 14px;font-size:17px}#tez button>div{padding:0 6px}#tez img{width:100%;height:110px}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+ #hero{background:var(--bg)}#xona img{height:auto;top:auto;bottom:0;aspect-ratio:1.3;object-position:92% 100%}
+ #xona::after{background:linear-gradient(to top,#f8f2ea00 50vw,#f8f2ea 76vw)}
+}
 @media(max-width:760px){
  header div{display:none}
+ #hero{height:calc(100svh - 64px - 40px)}#hero .t{padding-top:32px;gap:16px}
+ #xona img{height:auto;top:auto;bottom:0;aspect-ratio:1/1.02;object-position:88% 100%}#hero{background:var(--bg)}#xona::after{background:linear-gradient(to top,#f8f2ea00 62vw,#f8f2ea 97vw)}
+ #tez{grid-template-columns:1fr 1fr;margin-top:-34px}#tez button{flex-direction:column;align-items:stretch;gap:10px;padding:8px 8px 14px;font-size:16px}#tez button>div{padding:0 6px}#tez img{width:100%;height:96px}
  nav button{padding:0 9px;font-size:14px}
  #bar2{flex-wrap:wrap;gap:0}#auto{border:0;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
  #cap{flex-direction:column;align-items:flex-start}#cap ul{gap:14px;width:100%;justify-content:space-between}
@@ -166,17 +199,19 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
  #tun .t{flex-direction:column-reverse;align-items:flex-start}#tun img{object-position:12% 50%}
  #tun img+img{-webkit-mask-position:0 0}
  #lenta figure div{height:min(54svh,96vw)}
- #end{background-image:linear-gradient(#15181ab3,#15181ab3),url(img/oshxona-tun.webp)}
+ #end{background-image:linear-gradient(#123a44bf,#123a4499),url(img/oshxona-tun.webp)}
  #toplar button{font-size:16px}#toplar span{font-size:14px}#toplar i{aspect-ratio:1;border-radius:14px;margin-bottom:10px}
  #dock{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:6px;padding-bottom:16px}
  #order{width:100%;margin-top:8px}
  #sheet{grid-template-columns:1fr}#shot{height:200px;min-height:0}#sheet>div{padding:20px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}#xona .m{opacity:1}}
 </style></head><body>
 <header><b>Namuna Mebel</b><div><a href="#xonalar">Xonalar</a><a href="#oldin">Oldin va keyin</a><a href="#materiallar">Materiallar</a><a href="#toplam">To'plamlar</a><a href="#buyurtma">Buyurtma</a></div><a class="cta" style="height:44px;padding:0 20px" href="#tanlash">Rang tanlash</a></header>
 <main>
-<section id="hero"><h1>Eski xonangizni yangisiga aylantiring</h1><p>Pastga suring, mebellar birma-bir joyiga tushadi. Keyin rangini o'zingiz tanlaysiz.</p></section>
+<section id="hero"><div id="xona"><img src="img/kirish-xona.webp" alt="Krem divan, terrakota kreslo va eman stolchali yorug' mehmonxona" fetchpriority="high"><img class="m" src="img/kirish-gilam.webp" alt="" style="--n:0;--dy:5%"><img class="m" src="img/kirish-chiroq.webp" alt="" style="--n:1;--dy:-12%"><img class="m" src="img/kirish-divan.webp" alt="" style="--n:1.7;--dy:-9%"><img class="m" src="img/kirish-stol.webp" alt="" style="--n:3;--dy:-14%"><img class="m" src="img/kirish-kreslo.webp" alt="" style="--n:4.1;--dx:14%"><img class="m" src="img/kirish-tayyor.webp" alt="" style="--n:0;"></div>
+<div class="t"><h1>Eski xonangizni yangisiga aylantiring</h1><p>Pastga suring, mebellar birma-bir joyiga tushadi. Keyin rangini o'zingiz tanlaysiz.</p><a class="cta" href="#tanlash">Rang tanlash</a></div></section>
+<nav id="tez" aria-label="Xonani ochish"></nav>
 <section id="story"><span class="spot" id="xonalar"></span><span class="spot" id="tanlash"></span>
 <div id="stage"><div id="view"><canvas id="c" role="img" aria-label="Tanlangan ranglardagi xona. Rang tanlash qismida mebel, tosh yoki devorga bossangiz, rangi almashadi."></canvas>
 <div id="load"><div id="msg">Xona tayyorlanmoqda</div><div id="bar"><i></i></div></div></div>
@@ -184,7 +219,7 @@ section.big>h2,#ichi h2,#tun h2{font-size:clamp(36px,5.4vw,84px)}
 <div id="dock"><div id="bar2"><nav id="rooms" aria-label="Xonalar"></nav><button id="auto" aria-pressed="false">Avto ko'rsatish</button></div><div id="zones"></div><button class="cta" id="order">Buyurtma berish</button></div></div></div></section>
 <section class="big"><p id="say">Kichkina namunaga qarab rang tanlash qiyin. Butun xonada ko'rsangiz, yoqishi yoki yoqmasligi darrov bilinadi.</p></section>
 <section class="big" id="oldin" style="padding-top:0"><h2>Oldin va keyin</h2><p class="lead">Chiziqni o'ngga va chapga suring.</p>
-<div id="ba"><img id="new" src="img/oshxona.webp" alt="Yangi xona" loading="lazy"><img id="old" src="img/oshxona-eski.webp" alt="Ta'mirdan oldingi xona" loading="lazy"><span style="left:18px">Oldin</span><span style="right:18px">Keyin</span><b><svg viewBox="0 0 24 24" fill="none" stroke="#15181a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></b><input type="range" min="0" max="100" step=".1" value="50" aria-label="Oldingi va yangi xonani solishtirish"></div>
+<div id="ba"><img id="new" src="img/oshxona.webp" alt="Yangi xona" loading="lazy"><img id="old" src="img/oshxona-eski.webp" alt="Ta'mirdan oldingi xona" loading="lazy"><span style="left:18px">Oldin</span><span style="right:18px">Keyin</span><b><svg viewBox="0 0 24 24" fill="none" stroke="#2a211b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></b><input type="range" min="0" max="100" step=".1" value="50" aria-label="Oldingi va yangi xonani solishtirish"></div>
 <nav id="baTabs" aria-label="Solishtiriladigan xona"></nav></section>
 <section id="materiallar"><div id="mats">
 <figure><div><img src="img/yaqin-yogoch.webp" alt="Yong'oq fasad yaqindan" loading="lazy"></div><figcaption>Yog'och<span>Yong'oq, eman, qora eman</span></figcaption></figure>
@@ -231,13 +266,14 @@ const WALL=[['Oq',255,255,255,3],['Qum',212,199,180],['Shalfey',158,165,143],['T
 // ref values: linear medians of each zone, measured from the photos
 const ROOMS=[
 {id:'oshxona',y:0.6,name:'Oshxona',z:['Fasad','Stol usti','Devor'],opt:[[...PAINT,...WOOD],STONE,WALL],F:[.316,.267,.251],W:[.58,.536,.523],A:[.212,.104,.058],
- sets:[[5,0,0],[4,0,0],[7,3,1],[3,0,1],[0,4,2],[8,0,0],[5,1,1],[6,3,4],[2,1,0]]},
+ sets:[[11,0,0],[10,1,0],[4,0,0],[7,3,1],[3,0,1],[0,4,2],[8,0,0],[5,1,1],[6,3,4],[2,1,0]]},
 {id:'mehmonxona',y:0.6,name:'Mehmonxona',z:['Divan','Stolcha','Devor'],opt:[[...PAINT,...HIDE],STONE,WALL],F:[.389,.359,.354],W:[.47,.405,.369],A:[.184,.058,.028],
- sets:[[3,0,1],[7,3,0],[0,4,2],[4,1,4],[5,0,1],[1,3,3],[8,1,1],[2,0,0]]},
+ sets:[[10,1,1],[11,0,0],[7,3,0],[0,4,2],[4,1,4],[5,0,1],[1,3,3],[8,1,1],[2,0,0]]},
 {id:'yotoqxona',y:0.58,name:'Yotoqxona',z:['Karavot','Tumba','Devor'],opt:[[...PAINT,...HIDE],STONE,WALL],F:[.267,.216,.231],W:[.364,.298,.293],A:[.114,.034,.018],
- sets:[[7,3,1],[3,4,2],[4,0,4],[1,1,0],[5,3,1],[0,0,3],[6,3,5]]},
+ sets:[[7,1,1],[11,0,1],[3,4,2],[4,0,4],[1,1,0],[5,3,1],[0,0,3],[6,3,5]]},
 {id:'garderob',y:0.53,name:'Garderob',z:['Shkaf','Orol usti','Shift'],opt:[[...PAINT,...WOOD],STONE,WALL],F:[.453,.394,.369],W:[.47,.394,.359],A:[.187,.085,.049],
  sets:[[7,3,0],[3,0,0],[0,4,0],[8,0,1],[4,3,0],[6,1,0],[1,0,0]]}];
+for(const R of ROOMS)R.opt[0]=[...R.opt[0],['Terrakota',166,86,54],['Feruza',27,70,81]];
 const S={r:0,c:ROOMS.map(r=>[...r.sets[0]]),z:0};
 let cfg=false,last='';
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -427,9 +463,9 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('c
 // ---------- scroll story ----------
 // each step: room, [furniture, stone, wall] (null: as photographed), how much is built (0 old room, 1 finished).
 // The last step is the visitor's own choice, where the controls appear.
-const STEPS=[[0,null,0],[0,null,.36],[0,null,.7],[0,null,1],[0,[4,0,0],1],
- [1,null,0],[1,null,.5],[1,null,1],[1,[7,3,1],1],
- [2,null,0],[2,null,.5],[2,null,1],[2,[3,3,1],1],
+const STEPS=[[0,null,0],[0,null,.36],[0,null,.7],[0,null,1],[0,[11,0,0],1],
+ [1,null,0],[1,null,.5],[1,null,1],[1,[10,1,1],1],
+ [2,null,0],[2,null,.5],[2,null,1],[2,[7,1,1],1],
  [3,null,0],[3,null,.5],[3,null,1],[3,[7,3,0],1],null];
 const N=STEPS.length-1,HOLD=.3,story=$('story'),stage=$('stage');
 const at=i=>STEPS[i]||[S.r,S.c[S.r],1];
@@ -482,9 +518,15 @@ $('baTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id
   for(const x of $('baTabs').children)x.setAttribute('aria-pressed',x===b)};
 
 // ---------- ready-made looks: room, [furniture, stone, wall]; picture img/toplam-<number>.webp ----------
-const LOOKS=[[0,[3,0,1]],[0,[7,3,1]],[1,[5,0,1]],[1,[1,3,3]],[2,[3,4,2]],[2,[4,0,4]],[3,[8,0,1]],[3,[3,0,0]]];
+const LOOKS=[[0,[11,0,1]],[0,[7,3,1]],[1,[10,1,1]],[1,[1,1,3]],[2,[7,1,1]],[2,[11,0,1]],[3,[8,0,1]],[3,[1,1,0]]];
 $('toplar').innerHTML=LOOKS.map(([r,c],i)=>{const R=ROOMS[r],n=R.opt.map((o,z)=>o[c[z]][0]);return`<button data-i="${i}"><i><img src="img/toplam-${i+1}.webp" alt="" loading="lazy"></i>${R.name}<span>${n[0]}, ${n[1].toLowerCase()}</span></button>`}).join('');
-$('toplar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const[r,c]=LOOKS[b.dataset.i];stop();S.c[r]=[...c];S.r=r;S.z=0;ui();last='';if(gl)room(r).then(()=>{last='';if(cfg)draw(1)}).catch(()=>{});$('tanlash').scrollIntoView({behavior:'instant'})};
+$('toplar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const[r,c]=LOOKS[b.dataset.i];S.c[r]=[...c];open(r)};
+const open=r=>{stop();S.r=r;S.z=0;ui();last='';if(gl)room(r).then(()=>{last='';if(cfg)draw(1)}).catch(()=>{});$('tanlash').scrollIntoView({behavior:'instant'})};
+$('tez').innerHTML=ROOMS.map((r,i)=>`<button data-r="${i}"><img src="img/toplam-${i*2+1}.webp" alt=""><div>${r.name}<span>Rang tanlash</span></div></button>`).join('');
+$('tez').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.r)};
+
+// ---------- opening scene: starts once all its layers are ready ----------
+Promise.all([...$('xona').children].map(m=>m.decode().catch(()=>{}))).then(()=>$('xona').classList.add('go'));
 
 // ---------- start ----------
 async function start(d){
