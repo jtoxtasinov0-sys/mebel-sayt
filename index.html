@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>Mebel rang tanlash</title>
+<meta name="description" content="Oshxona, mehmonxona, yotoqxona va garderob mebelining rangini va toshini rasmda sinab ko'ring, yoqqanini Telegram'da yuboring.">
+<meta name="theme-color" content="#f7f8f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315181a'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A scrolling furniture website in Uzbek with an interactive colour configurator. As the visitor scrolls, a full-width interior photo changes colour and moves from kitchen to living room, bedroom and dressing room; then they pick the furniture, stone and wall colours themselves and send the choice on Telegram. Minimal white page, large type; a kitchen planner or room visualizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f8f8;--ink:#15181a;--soft:#5b6266;--line:#dcdfe1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px;padding:0 max(16px,4vw);background:var(--bg)}
+header b{font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+header div{display:flex;gap:28px;margin-left:auto}
+header div a{color:var(--soft);text-decoration:none;line-height:44px}header div a:hover{color:var(--ink)}
+h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:600;margin:0;text-wrap:balance}
+#hero{padding:clamp(28px,6vh,72px) max(16px,4vw) clamp(28px,5vh,56px);display:grid;gap:22px;justify-items:start}
+#hero h1{font-size:clamp(40px,6.3vw,96px);max-width:13em}
+#hero p{margin:0;font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:34em}
+#hero h1 i{display:inline-block;font-style:normal;animation:rise .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(.5em)}}
+#story{position:relative}
+#stage{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;clip-path:inset(0 calc(var(--in,1)*4vw) round calc(var(--in,1)*28px))}
+.spot{position:absolute;left:0;width:1px;height:1px}
+#foot{position:relative;display:grid;background:var(--bg)}
+#foot>*{grid-area:1/1;transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1),visibility .45s}
+#cap{align-self:center;display:flex;align-items:center;justify-content:space-between;gap:12px 32px;padding:16px max(16px,4vw)}
+#cap h2{font-size:clamp(30px,4.4vw,64px)}
+#cap ul{list-style:none;margin:0;padding:0;display:flex;gap:12px 32px}
+#cap li{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;font-weight:700;line-height:1.25}
+#cap li span{grid-row:1/3;width:44px;height:44px;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #15181a24}
+#cap li small{font-size:14px;font-weight:500;color:var(--soft)}
+#cap.sw>*{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
+.cfg #cap,#stage:not(.cfg) #dock{opacity:0;visibility:hidden;transform:translateY(14px)}
+#bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:none;padding:0 16px;height:44px;border-radius:22px;color:var(--soft);cursor:pointer;transition:background .3s,color .3s}
+nav button:hover{color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+#auto{border:1px solid var(--line);background:none;height:44px;padding:0 18px;border-radius:22px;cursor:pointer;white-space:nowrap}
+#auto:hover{border-color:var(--ink)}
+#view{position:relative;overflow:hidden;background:#cfd2d3}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;justify-items:center;text-align:center;padding:16px;background:#e4e6e7;transition:opacity .7s}
+#load.off{opacity:0;pointer-events:none}
+#bar{width:200px;height:2px;background:#c3c7c9}#bar i{display:block;height:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+#dock{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:16px clamp(20px,3vw,52px);align-items:end;padding:12px max(16px,4vw) 18px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:9px;font-size:15px;color:var(--soft);white-space:nowrap}
+legend b{color:var(--ink);font-weight:700;margin-left:6px}
+.row{display:flex;gap:7px}
+.row label{position:relative;flex:none;width:44px;height:44px;cursor:pointer}
+.row input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.row span{display:block;height:100%;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #15181a24;transition:transform .45s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.row label:hover span{transform:translateY(-3px)}
+.row input:checked+span{transform:scale(.8);box-shadow:inset 0 0 0 1px #15181a24,0 0 0 4px var(--bg),0 0 0 6px var(--ink)}
+.row input:focus-visible+span{outline:2px solid var(--ink);outline-offset:8px}
+.cta{height:52px;border:0;border-radius:26px;background:var(--ink);color:#fff;font-weight:700;padding:0 26px;cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s;text-decoration:none;display:inline-grid;place-items:center}
+.cta:hover{background:#2c3236}.cta:active{transform:scale(.98)}
+#order{justify-self:end}
+#zones{display:none}
+dialog{border:0;padding:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:#15181a99}
+dialog[open]{animation:up .5s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+#sheet{display:grid;grid-template-columns:1.1fr 1fr}
+#shot{width:100%;height:100%;object-fit:cover;min-height:200px}
+#sheet>div{padding:26px;display:grid;gap:16px;align-content:start}
+#sheet h2{font-size:26px;line-height:1.15;letter-spacing:-.02em}
+dl{margin:0;display:grid;gap:8px}dl div{display:flex;justify-content:space-between;gap:16px}dt{color:var(--soft)}dd{margin:0;font-weight:700;text-align:right}
+#sheet label{display:grid;gap:6px}
+#size{height:48px;border:1px solid #8b9397;border-radius:12px;background:#fff;padding:0 14px;width:100%}
+.ghost{height:44px;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.two{display:flex;justify-content:space-between;gap:8px}
+section.big{padding:clamp(80px,13vw,190px) max(16px,4vw)}
+#say{font-size:clamp(32px,5.2vw,80px);line-height:1.12;letter-spacing:-.045em;font-weight:600;margin:0;max-width:15em}
+#say i{font-style:normal;opacity:calc(.16 + .84*var(--o,1))}
+#mats{padding:0 max(16px,4vw);display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:clamp(12px,1.6vw,24px);align-items:end}
+figure{margin:0}
+figure div{overflow:hidden;border-radius:20px;aspect-ratio:4/5}
+figure:first-child div{aspect-ratio:1/1.05}
+figure img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(calc(1.32 - .3*var(--p,1)))}
+figcaption{padding-top:14px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;color:var(--soft)}
+#how{display:grid;gap:clamp(36px,5vw,72px)}
+#how h2,#end h2{font-size:clamp(36px,5.4vw,84px)}
+#how ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+#how li{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;padding:clamp(20px,2.6vw,36px) 0;position:relative}
+#how li::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--ink);transform-origin:0 0;transform:scaleX(var(--p,1))}
+#how h3{margin:0;font-size:clamp(23px,2.4vw,36px);line-height:1.15;letter-spacing:-.03em;font-weight:600}
+#how p{margin:0;color:var(--soft);font-size:18px;max-width:30em}
+#end{background:var(--ink);color:#fff;display:grid;gap:32px;justify-items:start}
+#end .cta{background:#fff;color:var(--ink)}#end small{font-size:15px;color:#b9c0c4;margin-top:clamp(40px,8vw,110px)}
+@media(max-width:1180px){
+ #dock{grid-template-columns:minmax(0,1fr) auto}
+ #zones{display:flex;gap:4px;grid-column:1/-1;overflow-x:auto;scrollbar-width:none}
+ #zones button{flex:none;border:0;background:none;height:44px;padding:0 14px 0 0;color:var(--soft);cursor:pointer}
+ #zones button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+ fieldset{display:none}fieldset.on{display:block;overflow:hidden}
+ .row{overflow-x:auto;padding:6px;margin:-6px;scrollbar-width:none}
+}
+@media(max-width:760px){
+ header div{display:none}
+ nav button{padding:0 9px;font-size:14px}
+ #bar2{flex-wrap:wrap;gap:0}#auto{border:0;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+ #cap{flex-direction:column;align-items:flex-start}#cap ul{gap:14px;width:100%;justify-content:space-between}
+ #cap li{grid-template-columns:auto;font-size:14px;gap:2px;align-content:start}#cap li span{grid-row:auto;width:36px;height:36px;border-radius:10px}
+ #mats{grid-template-columns:1fr 1fr}figure:first-child{grid-column:1/-1}
+ #how li{grid-template-columns:1fr}
+ #dock{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:6px;padding-bottom:16px}
+ #order{width:100%;margin-top:8px}
+ #sheet{grid-template-columns:1fr}#shot{height:200px;min-height:0}#sheet>div{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><b>Namuna Mebel</b><div><a href="#xonalar">Xonalar</a><a href="#materiallar">Materiallar</a><a href="#buyurtma">Buyurtma</a></div><a class="cta" style="height:44px;padding:0 20px" href="#tanlash">Rang tanlash</a></header>
+<main>
+<section id="hero"><h1>Mebelingiz rangini uyda o'tirib tanlang</h1><p>Rang, yog'och va toshni rasmda sinab ko'ring. Yoqqanini bitta tugma bilan ustaga yuborasiz.</p></section>
+<section id="story"><span class="spot" id="xonalar"></span><span class="spot" id="tanlash"></span>
+<div id="stage"><div id="view"><canvas id="c" role="img" aria-label="Tanlangan ranglardagi xona. Rang tanlash qismida mebel, tosh yoki devorga bossangiz, rangi almashadi."></canvas>
+<div id="load"><div id="msg">Xona tayyorlanmoqda</div><div id="bar"><i></i></div></div></div>
+<div id="foot"><div id="cap"></div>
+<div id="dock"><div id="bar2"><nav id="rooms" aria-label="Xonalar"></nav><button id="auto" aria-pressed="false">Avto ko'rsatish</button></div><div id="zones"></div><button class="cta" id="order">Buyurtma berish</button></div></div></div></section>
+<section class="big"><p id="say">Kichkina namunaga qarab rang tanlash qiyin. Butun xonada ko'rsangiz, yoqishi yoki yoqmasligi darrov bilinadi.</p></section>
+<section id="materiallar"><div id="mats">
+<figure><div><img src="img/yaqin-yogoch.webp" alt="Yong'oq fasad yaqindan" loading="lazy"></div><figcaption>Yog'och<span>Yong'oq, eman, qora eman</span></figcaption></figure>
+<figure><div><img src="img/yaqin-marmar.webp" alt="Qora marmar chekkasi yaqindan" loading="lazy"></div><figcaption>Tosh<span>Marmar va travertin, 5 xil</span></figcaption></figure>
+<figure><div><img src="img/yaqin-charm.webp" alt="Konyak rang charm yaqindan" loading="lazy"></div><figcaption>Charm<span>Konyak, shokolad, qora</span></figcaption></figure></div></section>
+<section class="big" id="buyurtma"><div id="how"><h2>Buyurtma qanday beriladi</h2><ol>
+<li><h3>Rangni tanlaysiz</h3><p>Xonani oching, mebel, tosh va devorga yoqqan rangni qo'ying.</p></li>
+<li><h3>Telegram'da yuborasiz</h3><p>Tanlaganlaringiz tayyor xabar bo'ladi, faqat yuborasiz.</p></li>
+<li><h3>Usta bilan kelishasiz</h3><p>O'lcham, narx va muddatni usta shu yerning o'zida yozib beradi.</p></li></ol></div></section>
+</main>
+<section class="big" id="end"><h2>O'z xonangizni yig'ib ko'ring</h2><a class="cta" href="#tanlash">Rang tanlash</a><small>Namuna Mebel: ko'rsatish uchun qilingan namuna sayt. Rasmlar sun'iy intellektda chizilgan.</small></section>
+<dialog id="dlg" aria-labelledby="dt"><div id="sheet"><img id="shot" alt="Siz tanlagan ko'rinish"><div>
+<h2 id="dt">Siz tanlagan ko'rinish</h2><dl id="sum"></dl>
+<label for="size">Xona o'lchami (ixtiyoriy)<input id="size" placeholder="Masalan: 4 x 3 metr" autocomplete="off"></label>
+<a class="cta" id="tg" target="_blank" rel="noopener">Telegram'da yuborish</a>
+<div class="two"><button class="ghost" id="copy">Matnni nusxalash</button><button class="ghost" id="shut">Yopish</button></div>
+</div></div></dialog>
+<script>
+{
+// ==== Sozlash: mebelchining Telegram nomi (@ belgisiz). Bo'sh bo'lsa, kimga yuborishni mijoz o'zi tanlaydi. ====
+const MASTER='';
+
+const $=id=>document.getElementById(id);
+// colour option: [name, r,g,b]; material: [name, r,g,b, kind, swatch]; kind 1 = photo of the material toned to rgb, 2 = photo stone, 3 = original photo tinted
+const PAINT=[['Oq',224,221,215],['Qum',198,184,163],['Zaytun',98,103,76],["To'q yashil",37,63,53],["Tun ko'ki",38,56,86],['Bordo',98,36,41],["Ko'mir",50,51,54]];
+const WOOD=[["Yong'oq",129,93,70,1,'yongoq'],['Eman',190,150,108,1,'yongoq'],['Qora eman',58,50,46,1,'yongoq']];
+const HIDE=[['Konyak charm',122,70,46,1,'charm'],['Shokolad charm',72,46,36,1,'charm'],['Qora charm',42,40,40,1,'charm']];
+const STONE=[['Oq marmar',255,255,255,3],['Travertin',238,214,184,3],['Kulrang tosh',168,170,172,3],['Qora marmar',255,255,255,2,'marmar'],['Yashil marmar',60,120,92,4,'marmar']];
+const WALL=[['Oq',255,255,255,3],['Qum',212,199,180],['Shalfey',158,165,143],['Terrakota',177,122,101],["Bo'ron ko'ki",118,133,146],['Grafit',78,79,82]];
+// ref values: linear medians of each zone, measured from the photos
+const ROOMS=[
+{id:'oshxona',y:0.6,name:'Oshxona',z:['Fasad','Stol usti','Devor'],opt:[[...PAINT,...WOOD],STONE,WALL],F:[.316,.267,.251],W:[.58,.536,.523],A:[.212,.104,.058],
+ sets:[[5,0,0],[4,0,0],[7,3,1],[3,0,1],[0,4,2],[8,0,0],[5,1,1],[6,3,4],[2,1,0]]},
+{id:'mehmonxona',y:0.6,name:'Mehmonxona',z:['Divan','Stolcha','Devor'],opt:[[...PAINT,...HIDE],STONE,WALL],F:[.389,.359,.354],W:[.47,.405,.369],A:[.184,.058,.028],
+ sets:[[3,0,1],[7,3,0],[0,4,2],[4,1,4],[5,0,1],[1,3,3],[8,1,1],[2,0,0]]},
+{id:'yotoqxona',y:0.58,name:'Yotoqxona',z:['Karavot','Tumba','Devor'],opt:[[...PAINT,...HIDE],STONE,WALL],F:[.267,.216,.231],W:[.364,.298,.293],A:[.114,.034,.018],
+ sets:[[7,3,1],[3,4,2],[4,0,4],[1,1,0],[5,3,1],[0,0,3],[6,3,5]]},
+{id:'garderob',y:0.53,name:'Garderob',z:['Shkaf','Orol usti','Shift'],opt:[[...PAINT,...WOOD],STONE,WALL],F:[.453,.394,.369],W:[.47,.394,.359],A:[.187,.085,.049],
+ sets:[[7,3,0],[3,0,0],[0,4,0],[8,0,1],[4,3,0],[6,1,0],[1,0,0]]}];
+const S={r:0,c:ROOMS.map(r=>[...r.sets[0]]),z:0};
+let cfg=false,last='';
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const lin=v=>(v/255)**2.2;
+
+// ---------- drawing ----------
+const cv=$('c'),gl=cv.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const FS=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;
+uniform sampler2D uB,uM,uZ,uP;uniform vec4 uC[3];uniform vec3 uF,uW,uA,uOn;uniform vec4 uFit;uniform vec2 uO,uR;uniform float uT,uZoom,uRoom;
+vec3 L(vec3 c){return pow(c,vec3(2.2));}
+// bright spots roll off smoothly and keep their hue
+vec3 soft(vec3 c){float m=max(c.r,max(c.g,c.b));return m>.6?c*(.6+.36*(1.-exp(-(m-.6)/.36)))/m:c;}
+vec3 lit(vec3 r,float k){float g=max(dot(r,vec3(.3,.55,.15)),.001);r=mix(r,vec3(g),k);return g>1.?r*pow(g,-.55):r;}
+float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec3 zone(vec4 c,vec3 b,vec3 m,vec3 ref){
+  if(c.a<.5)return soft(c.rgb*lit(b/ref,.35));
+  if(c.a<1.5)return soft(c.rgb*lit(m/uA,.65));
+  float g=dot(m,vec3(.3,.5,.2));
+  if(c.a<2.5)return mix(m,vec3(g),.75);
+  if(c.a<3.5)return b*c.rgb;
+  return c.rgb*.22+g*vec3(.86,1.,.92);
+}
+void main(){
+  vec2 u=(v-.5)/uZoom*uFit.xy+uFit.zw;
+  vec3 b=L(texture(uB,u).rgb),m=L(texture(uM,u).rgb),z=texture(uZ,u).rgb;
+  vec3 c=b*max(0.,1.-z.r-z.g-z.b)+z.r*zone(uC[0],b,m,uF)+z.g*zone(uC[1],b,m,uF)+z.b*zone(uC[2],b,m,uW);
+  if(uT<1.){
+    vec2 a=vec2(uR.x/uR.y,1.),p=(v-uO)*a;
+    float far=length(max(uO,1.-uO)*a);
+    float d=length(p)/far+(n(v*a*3.)-.5)*.13;
+    float w=mix(.10,.32,uRoom),e=uT*(1.+w+.16)-.08;
+    float k=1.-smoothstep(e-w,e,d);
+    vec3 q=L(texture(uP,vec2(v.x,1.-v.y)).rgb);
+    c=mix(q,c,k);
+    float s=k*(1.-k)*4.;
+    c+=s*(1.-uRoom)*dot(z,uOn)*(.05+.35*dot(b,vec3(.33)))*(1.-uT*.6);
+  }
+  o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);
+}`;
+const VS=`#version 300 es
+in vec2 p;out vec2 v;void main(){v=vec2(p.x,-p.y)*.5+.5;gl_Position=vec4(p,0,1);}`;
+let U={},prev,ani=null,pan=.5,W=0,H=0,busy=false;
+const pack=new Map(),pend=new Map();
+const fail=t=>{$('load').classList.remove('off');$('msg').textContent=t;$('bar').hidden=true};
+function setup(){
+  const pr=gl.createProgram();
+  for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)}
+  gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(const k of['uB','uM','uZ','uP','uC','uF','uW','uA','uOn','uFit','uO','uR','uT','uZoom','uRoom'])U[k]=gl.getUniformLocation(pr,k);
+  ['uB','uM','uZ','uP'].forEach((k,i)=>gl.uniform1i(U[k],i));
+  prev=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,prev);
+  for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+}
+// phones get smaller textures, so that all four rooms fit in memory
+const phone=Math.min(screen.width,screen.height)<800;
+function slim(m){if(!phone)return m;const c=document.createElement('canvas');c.width=2048;c.height=1143;c.getContext('2d').drawImage(m,0,0,2048,1143);return c}
+function tex(img){
+  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,4);
+  return t}
+async function grab(url,tick){
+  const r=await fetch(url);if(!r.ok)throw Error(url);
+  const rd=r.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);tick?.(value.length)}
+  const im=new Image();im.src=URL.createObjectURL(new Blob(parts,{type:'image/webp'}));await im.decode();URL.revokeObjectURL(im.src);return im}
+function images(i,tick){
+  if(!pend.has(i)){const id='img/'+ROOMS[i].id;const p=Promise.all(['','-material','-zona'].map(s=>grab(id+s+'.webp',tick)));p.catch(()=>pend.delete(i));pend.set(i,p)}
+  return pend.get(i)}
+async function room(i,tick){
+  if(pack.has(i))return;
+  const im=await images(i,tick);if(pack.has(i))return;
+  const h=document.createElement('canvas');h.width=688;h.height=384;const x=h.getContext('2d',{willReadFrequently:true});x.drawImage(im[2],0,0,688,384);
+  pack.set(i,{t:im.map(m=>tex(slim(m))),hit:x.getImageData(0,0,688,384).data});
+}
+const fit=(r=S.r)=>{const a=W/H,b=16/9;if(a>b){const h=b/a;return[1,h,.5,Math.min(1-h/2,Math.max(h/2,ROOMS[r].y))]};const w=a/b;return[w,1,w/2+(1-w)*pan,.5]};
+function draw(t,r=S.r,c=S.c[r]){
+  const R=ROOMS[r],p=pack.get(r);if(!p)return;
+  p.t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,prev);
+  gl.uniform4fv(U.uC,R.opt.flatMap((o,z)=>{const q=o[c[z]];return[lin(q[1]),lin(q[2]),lin(q[3]),q[4]||0]}));
+  gl.uniform3fv(U.uF,R.F);gl.uniform3fv(U.uW,R.W);gl.uniform3fv(U.uA,R.A);
+  gl.uniform4fv(U.uFit,fit(r));gl.uniform2f(U.uR,W,H);gl.uniform1f(U.uT,t);
+  gl.uniform3fv(U.uOn,ani?.on||[0,0,0]);gl.uniform2fv(U.uO,ani?.o||[.5,.5]);gl.uniform1f(U.uRoom,ani?.room?1:0);
+  gl.uniform1f(U.uZoom,ani?.room?1+.06*(1-t)**2:1);
+  gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3)}
+const ease=x=>x<.5?2*x*x:1-(2-2*x)**2/2;
+function loop(now){
+  if(!ani)return;ani.s??=now;const t=Math.min(1,(now-ani.s)/ani.ms);
+  draw(ease(t));if(t<1)requestAnimationFrame(loop);else{ani=null;draw(1)}}
+// freeze what is on screen, then let the new look spread over it from point o
+function change(fn,o,on,isRoom){
+  if(calm.matches||!pack.size||!W){fn();ani=null;return draw(1)}
+  keep();fn();ani={o,on,room:isRoom,ms:isRoom?1700:1250};draw(0);requestAnimationFrame(loop)}
+// copy the frame on screen into the "before" texture
+const keep=()=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,prev);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,H,0)};
+function size(){const d=Math.min(devicePixelRatio||1,2.5),b=cv.getBoundingClientRect(),w=Math.round(b.width*d),h=Math.round(b.height*d);
+  if(!w||!h||(w===W&&h===H))return;W=cv.width=w;H=cv.height=h;ani=null;last='';if(gl)cfg?draw(1):tick(true)}
+
+// ---------- controls ----------
+const sw=o=>o[5]?`background-image:${o[5]==='marmar'?(o[4]===4?'linear-gradient(#1e5a40b8,#1e5a40b8),':''):o[0]==='Eman'?'linear-gradient(#e2b98488,#e2b98488),':/Qora/.test(o[0])?'linear-gradient(#1a1818b8,#1a1818b8),':/Shokolad/.test(o[0])?'linear-gradient(#2a1a1490,#2a1a1490),':''}url(img/${o[5]}.webp)`
+ :`background:${o[0]==='Oq'?'#ebe8e3':o[4]===3&&o[1]===255?'linear-gradient(118deg,#f1f0ee 38%,#cfcfcf 42%,#f1f0ee 47%,#f4f3f1 70%,#dcdcdb 73%,#f1f0ee 78%)':`rgb(${o[1]},${o[2]},${o[3]})`}`;
+const CEN=[[.42,.6],[.5,.72],[.8,.2]];
+function ui(){
+  const R=ROOMS[S.r];
+  $('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-r="${i}" aria-pressed="${i===S.r}">${r.name}</button>`).join('');
+  $('zones').innerHTML=R.z.map((n,i)=>`<button data-z="${i}" aria-pressed="${i===S.z}">${n}</button>`).join('');
+  document.querySelectorAll('fieldset').forEach(e=>e.remove());
+  $('order').insertAdjacentHTML('beforebegin',R.z.map((n,z)=>`<fieldset class="${z===S.z?'on':''}"><legend>${n}<b id="n${z}"></b></legend><div class="row">${R.opt[z].map((o,i)=>`<label title="${o[0]}"><input type="radio" name="z${z}" id="o${z}-${i}" value="${i}" aria-label="${n}: ${o[0]}"><span style="${sw(o)}"></span></label>`).join('')}</div></fieldset>`).join(''));
+  mark()}
+function mark(){const R=ROOMS[S.r];R.opt.forEach((o,z)=>{const i=S.c[S.r][z];$('n'+z).textContent=o[i][0];$(`o${z}-${i}`).checked=true})}
+function zoneTab(z){S.z=z;document.querySelectorAll('fieldset').forEach((f,i)=>f.classList.toggle('on',i===z));document.querySelectorAll('#zones button').forEach((b,i)=>b.setAttribute('aria-pressed',i===z))}
+function pick(z,i,o){if(S.c[S.r][z]===i)return;change(()=>{S.c[S.r][z]=i},o||CEN[z],[0,1,2].map(k=>+(k===z)));mark()}
+async function go(i){
+  if(i===S.r||busy)return;busy=true;
+  try{await room(i);change(()=>{S.r=i;pan=.5},[.5,.55],[0,0,0],true);ui();}
+  catch{stop();$('auto').textContent='Internet uzildi, qayta bosing'}
+  busy=false}
+let timer=0,step=0;
+function stop(){clearTimeout(timer);timer=0;$('auto').textContent="Avto ko'rsatish";$('auto').setAttribute('aria-pressed','false')}
+async function play(){
+  const R=ROOMS[S.r];step++;
+  if(step>4){step=0;await go((S.r+1)%ROOMS.length)}
+  else{const k=R.sets.findIndex(s=>s.every((v,z)=>v===S.c[S.r][z])),n=R.sets[(k+1)%R.sets.length];
+    const on=n.map((v,z)=>+(v!==S.c[S.r][z]));change(()=>{S.c[S.r]=[...n]},CEN[step%2?0:2],on);mark()}
+  if(timer)timer=setTimeout(play,2300)}
+$('auto').onclick=()=>{if(timer)return stop();step=0;$('auto').textContent="To'xtatish";$('auto').setAttribute('aria-pressed','true');timer=1;play()};
+$('rooms').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.r)}};
+$('zones').onclick=e=>{const b=e.target.closest('button');if(b)zoneTab(+b.dataset.z)};
+$('dock').addEventListener('change',e=>{if(e.target.type==='radio'){stop();pick(+e.target.name[1],+e.target.value)}});
+let down=null;
+cv.onpointerdown=e=>{if(!cfg)return;down={x:e.clientX,y:e.clientY,p:pan,m:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>8)down.m=true;
+  const w=fit()[0];if(down.m&&w<1&&!ani){pan=Math.min(1,Math.max(0,down.p-dx/cv.clientWidth*w/(1-w)));draw(1)}};
+cv.onpointercancel=()=>down=null;
+cv.onpointerup=e=>{const d=down;down=null;const p=pack.get(S.r);if(!d||d.m||!p||Math.abs(e.clientY-d.y)>8)return;
+  const b=cv.getBoundingClientRect(),o=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height],f=fit();
+  const x=Math.min(687,Math.max(0,Math.floor(((o[0]-.5)*f[0]+f[2])*688))),y=Math.min(383,Math.max(0,Math.floor(((o[1]-.5)*f[1]+f[3])*384))),k=(y*688+x)*4;
+  const z=[0,1,2].find(i=>p.hit[k+i]>128);if(z===undefined)return;stop();zoneTab(z);pick(z,(S.c[S.r][z]+1)%ROOMS[S.r].opt[z].length,o)};
+
+// ---------- order ----------
+const text=()=>{const R=ROOMS[S.r],s=$('size').value.trim();return`Assalomu alaykum! Shu mebelni xohlayman.\n\nXona: ${R.name}\n`+R.z.map((n,z)=>`${n}: ${R.opt[z][S.c[S.r][z]][0]}`).join('\n')+(s?`\nO'lchami: ${s}`:'')};
+const link=()=>{const t=encodeURIComponent(text());$('tg').href=MASTER?`https://t.me/${MASTER}?text=${t}`:`https://t.me/share/url?url=${t}`};
+$('order').onclick=()=>{stop();ani=null;draw(1);const R=ROOMS[S.r];
+  $('sum').innerHTML=[['Xona',R.name],...R.z.map((n,z)=>[n,R.opt[z][S.c[S.r][z]][0]])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('shot').src=cv.toDataURL('image/jpeg',.88);$('copy').textContent='Matnni nusxalash';link();$('dlg').showModal()};
+$('size').oninput=link;$('shut').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='Nusxalandi'}catch{$('copy').textContent="Nusxalab bo'lmadi"}};
+
+// ---------- scroll story ----------
+// each step: room, [furniture, stone, wall]. The last step is the visitor's own choice, where the controls appear.
+const STEPS=[[0,[0,0,0]],[0,[4,0,0]],[0,[7,3,1]],[1,[3,0,1]],[1,[7,3,0]],[2,[7,3,1]],[2,[4,0,4]],[3,[7,3,0]],[3,[3,0,0]],null];
+const N=STEPS.length-1,HOLD=.3,story=$('story'),stage=$('stage');
+const at=i=>STEPS[i]||[S.r,S.c[S.r]];
+const mid=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+const ORG=[[.2,.35],[.8,.6],[.5,.55]];
+let cur=0,run=false,capI=-1,vh=1;
+function layout(){vh=innerHeight;const step=vh*(phone?.75:.85);story.style.height=N*step+vh*1.5+'px';$('tanlash').style.top=N*step+vh*.12+'px';$('xonalar').style.top='0'}
+function caption(i){if(i===capI)return;capI=i;const[r,c]=at(i),R=ROOMS[r],el=$('cap');
+  el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw');
+  el.innerHTML=`<h2>${R.name}</h2><ul>${R.z.map((n,z)=>{const o=R.opt[z][c[z]];return`<li><span style="${sw(o)}"></span><small>${n}</small>${o[0]}</li>`}).join('')}</ul>`}
+function setCfg(on){if(on===cfg)return;cfg=on;stage.classList.toggle('cfg',on);$('dock').inert=!on;if(!on){stop();ani=null;pan=.5}last=''}
+function paint(x){
+  const i=Math.min(N-1,Math.floor(x)),f=calm.matches?+(x-i>.5):mid(HOLD,1,x-i),a=at(i),b=at(i+1);
+  caption(f>.5?i+1:i);
+  const key=[i,f.toFixed(4),pack.size,W,H,S.r,S.c[S.r]].join();if(key===last||!W)return;last=key;
+  if(!pack.has(a[0]))return;
+  if(f<=0||!pack.has(b[0])){ani=null;return draw(1,...a)}
+  if(f>=1){ani=null;return draw(1,...b)}
+  ani=null;draw(1,...a);keep();
+  const room=a[0]!==b[0];ani={room,o:room?[.5,.55]:ORG[i%3],on:a[1].map((v,z)=>+(v!==b[1][z])),scrub:1};draw(f,...b);ani=null}
+function tick(force){
+  const top=story.getBoundingClientRect().top-64,step=vh*(phone?.75:.85),goal=Math.min(N,Math.max(0,-top/step));
+  // follow the scroll smoothly, at the same speed on slow and fast screens; long jumps skip the rooms in between
+  const now=performance.now(),k=1-Math.exp(-Math.min(120,now-(tick.t||now-16))/110);tick.t=now;
+  if(Math.abs(goal-cur)>1.6)cur=goal-Math.sign(goal-cur)*.7;
+  const d=goal-cur;cur=calm.matches||force===true||Math.abs(d)<(goal===N?.05:.0015)?goal:cur+d*k;
+  stage.style.setProperty('--in',calm.matches?0:mid(0,vh*.45,top).toFixed(3));
+  if(cur>N-.004){if(!cfg){setCfg(true);last='';ani=null;draw(1)}}
+  else{setCfg(false);paint(cur)}
+  for(const e of seen){const b=e.getBoundingClientRect();if(b.bottom<-50||b.top>vh+50)continue;
+    if(e.id==='say'){const p=mid(vh*.85,vh*.3,b.top)*(words.length+4);words.forEach((w,i)=>w.style.setProperty('--o',calm.matches?1:mid(i,i+4,p).toFixed(2)))}
+    else e.style.setProperty('--p',calm.matches?1:mid(vh,vh*.35,b.top).toFixed(3))}
+  return Math.abs(goal-cur)>0}
+function wake(){if(run)return;run=true;tick.t=0;const f=()=>{if(tick())requestAnimationFrame(f);else run=false};requestAnimationFrame(f)}
+const split=(el,f)=>{el.innerHTML=el.textContent.split(' ').map(f).join(' ')};
+split($('say'),w=>`<i>${w}</i>`);document.querySelectorAll('#hero h1').forEach(e=>split(e,(w,i)=>`<i style="--i:${i}">${w}</i>`));
+const words=[...$('say').children],seen=[$('say'),...document.querySelectorAll('figure,#how li')];
+addEventListener('scroll',wake,{passive:true});
+addEventListener('resize',()=>{if(innerWidth!==layout.w||Math.abs(innerHeight-vh)>120){layout.w=innerWidth;layout();last='';wake()}});
+
+// ---------- start ----------
+async function start(d){
+  if(d?.c&&ROOMS[d.r]){S.r=d.r;S.c=ROOMS.map((R,i)=>R.opt.map((o,z)=>o[d.c[i]?.[z]]?d.c[i][z]:R.sets[0][z]));$('size').value=d.size||''}
+  ui();$('dock').inert=true;layout.w=innerWidth;layout();caption(0);wake();
+  if(!gl)return fail("Bu brauzer 3D grafikani qo'llamaydi. Chrome yoki Safari'ning yangi versiyasida oching.");
+  setup();
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();fail('Sahifani yangilang')});
+  let got=0;
+  try{await room(0,n=>{got+=n;$('bar').firstChild.style.transform=`scaleX(${Math.min(1,got/1.05e6)})`})}
+  catch(e){console.error(e);return fail("Rasmlar yuklanmadi. Internetni tekshirib, sahifani yangilang.")}
+  size();const ro=new ResizeObserver(size);ro.observe(cv);last='';tick(true);$('load').classList.add('off');
+  for(let i=1;i<ROOMS.length;i++)await room(i).then(()=>{last='';wake()}).catch(()=>{})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({r:S.r,c:S.c,size:$('size').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
