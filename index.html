@@ -4,7 +4,7 @@
 <meta name="description" content="Oshxona, mehmonxona, yotoqxona va garderob mebelining rangini va toshini rasmda sinab ko'ring, yoqqanini Telegram'da yuboring.">
 <meta name="theme-color" content="#f7f8f8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315181a'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A scrolling furniture website in Uzbek with an interactive colour configurator. As the visitor scrolls, a full-width interior photo changes colour and moves from kitchen to living room, bedroom and dressing room; then they pick the furniture, stone and wall colours themselves and send the choice on Telegram. Minimal white page, large type; a kitchen planner or room visualizer.">
+<meta name="claude:search" content="A scrolling furniture website in Uzbek with an interactive colour configurator. As the visitor scrolls, an old empty room is renovated and the furniture lands piece by piece, for a kitchen, living room, bedroom and dressing room; then they pick the furniture, stone and wall colours themselves and send the choice on Telegram. Minimal white page, large type; a kitchen planner or room visualizer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
@@ -32,6 +32,7 @@ h1,h2{letter-spacing:-.045em;line-height:1.04;font-weight:600;margin:0;text-wrap
 #foot>*{grid-area:1/1;transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1),visibility .45s}
 #cap{align-self:center;display:flex;align-items:center;justify-content:space-between;gap:12px 32px;padding:16px max(16px,4vw)}
 #cap h2{font-size:clamp(30px,4.4vw,64px)}
+#cap p{margin:0;font-size:18px;color:var(--soft)}
 #cap ul{list-style:none;margin:0;padding:0;display:flex;gap:12px 32px}
 #cap li{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;font-weight:700;line-height:1.25}
 #cap li span{grid-row:1/3;width:44px;height:44px;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px #15181a24}
@@ -121,7 +122,7 @@ figcaption span{display:block;font-size:16px;font-weight:500;letter-spacing:0;co
 </style></head><body>
 <header><b>Namuna Mebel</b><div><a href="#xonalar">Xonalar</a><a href="#materiallar">Materiallar</a><a href="#buyurtma">Buyurtma</a></div><a class="cta" style="height:44px;padding:0 20px" href="#tanlash">Rang tanlash</a></header>
 <main>
-<section id="hero"><h1>Mebelingiz rangini uyda o'tirib tanlang</h1><p>Rang, yog'och va toshni rasmda sinab ko'ring. Yoqqanini bitta tugma bilan ustaga yuborasiz.</p></section>
+<section id="hero"><h1>Eski xonangizni yangisiga aylantiring</h1><p>Pastga suring, mebellar birma-bir joyiga tushadi. Keyin rangini o'zingiz tanlaysiz.</p></section>
 <section id="story"><span class="spot" id="xonalar"></span><span class="spot" id="tanlash"></span>
 <div id="stage"><div id="view"><canvas id="c" role="img" aria-label="Tanlangan ranglardagi xona. Rang tanlash qismida mebel, tosh yoki devorga bossangiz, rangi almashadi."></canvas>
 <div id="load"><div id="msg">Xona tayyorlanmoqda</div><div id="bar"><i></i></div></div></div>
@@ -175,7 +176,7 @@ const lin=v=>(v/255)**2.2;
 const cv=$('c'),gl=cv.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 const FS=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform sampler2D uB,uM,uZ,uP;uniform vec4 uC[3];uniform vec3 uF,uW,uA,uOn;uniform vec4 uFit;uniform vec2 uO,uR;uniform float uT,uZoom,uRoom;
+uniform sampler2D uB,uM,uZ,uP,uE,uN,uQ,uK;uniform vec2 uOff[6];uniform float uBuild;uniform vec4 uC[3];uniform vec3 uF,uW,uA,uOn;uniform vec4 uFit;uniform vec2 uO,uR;uniform float uT,uZoom,uRoom;
 vec3 L(vec3 c){return pow(c,vec3(2.2));}
 // bright spots roll off smoothly and keep their hue
 vec3 soft(vec3 c){float m=max(c.r,max(c.g,c.b));return m>.6?c*(.6+.36*(1.-exp(-(m-.6)/.36)))/m:c;}
@@ -190,10 +191,33 @@ vec3 zone(vec4 c,vec3 b,vec3 m,vec3 ref){
   if(c.a<3.5)return b*c.rgb;
   return c.rgb*.22+g*vec3(.86,1.,.92);
 }
+vec2 gx,gy;vec3 z;vec3 b;
+#define G(s,q) textureGrad(s,q,gx,gy)
+// the finished room in the chosen colours at point q
+vec3 full(vec2 q){
+  b=L(G(uB,q).rgb);vec3 m=L(G(uM,q).rgb);z=G(uZ,q).rgb;
+  return b*max(0.,1.-z.r-z.g-z.b)+z.r*zone(uC[0],b,m,uF)+z.g*zone(uC[1],b,m,uF)+z.b*zone(uC[2],b,m,uW);
+}
+// old room -> new empty room -> the furniture lands piece by piece -> the finished room
+vec3 build(vec2 u){
+  float t=uBuild,d=u.x*.8+u.y*.2+(n(u*vec2(7.,4.))-.5)*.16,e=t/.3*1.4-.16;
+  vec3 c=mix(L(G(uE,u).rgb),L(G(uN,u).rgb),1.-smoothstep(e-.12,e,d));
+  if(t>.2){
+    vec3 s=vec3(0);float rem=1.;
+    for(int i=0;i<6;i++){
+      vec2 q=u-uOff[i];if(rem<.004||q.y<0.||q.y>1.||q.x<0.||q.x>1.)continue;
+      // R and B: outline of the front and the back furniture; G: which piece it is (front + 8 * back, times 4)
+      int g=int(texelFetch(uQ,ivec2(q*vec2(textureSize(uQ,0))),0).g*255./4.+.5);bool fr=g%8==i+1;if(!fr&&g/8!=i+1)continue;
+      vec3 k=G(uQ,q).rgb;float a=fr?k.r:k.b;if(a<.01)continue;
+      s+=rem*a*L((fr?G(uB,q):G(uK,q)).rgb);rem*=1.-a;}
+    c=s+rem*c;
+    if(t>.86)c=mix(c,full(u),smoothstep(.88,1.,t));
+  }
+  return c;
+}
 void main(){
-  vec2 u=(v-.5)/uZoom*uFit.xy+uFit.zw;
-  vec3 b=L(texture(uB,u).rgb),m=L(texture(uM,u).rgb),z=texture(uZ,u).rgb;
-  vec3 c=b*max(0.,1.-z.r-z.g-z.b)+z.r*zone(uC[0],b,m,uF)+z.g*zone(uC[1],b,m,uF)+z.b*zone(uC[2],b,m,uW);
+  vec2 u=(v-.5)/uZoom*uFit.xy+uFit.zw;gx=dFdx(u);gy=dFdy(u);
+  vec3 c=uBuild<1.?build(u):full(u);
   if(uT<1.){
     vec2 a=vec2(uR.x/uR.y,1.),p=(v-uO)*a;
     float far=length(max(uO,1.-uO)*a);
@@ -218,14 +242,14 @@ function setup(){
   gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  for(const k of['uB','uM','uZ','uP','uC','uF','uW','uA','uOn','uFit','uO','uR','uT','uZoom','uRoom'])U[k]=gl.getUniformLocation(pr,k);
-  ['uB','uM','uZ','uP'].forEach((k,i)=>gl.uniform1i(U[k],i));
+  for(const k of['uB','uM','uZ','uP','uC','uF','uW','uA','uOn','uFit','uO','uR','uT','uZoom','uRoom','uE','uN','uQ','uK','uOff','uBuild'])U[k]=gl.getUniformLocation(pr,k);
+  ['uB','uM','uZ','uP','uE','uN','uQ','uK'].forEach((k,i)=>gl.uniform1i(U[k],i));
   prev=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,prev);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
 }
 // phones get smaller textures, so that all four rooms fit in memory
 const phone=Math.min(screen.width,screen.height)<800;
-function slim(m){if(!phone)return m;const c=document.createElement('canvas');c.width=2048;c.height=1143;c.getContext('2d').drawImage(m,0,0,2048,1143);return c}
+function slim(m,i){if(!phone||i===5)return m;const c=document.createElement('canvas');c.width=i<3?2048:1280;c.height=Math.round(c.width*.5581);c.getContext('2d').drawImage(m,0,0,c.width,c.height);return c}
 function tex(img){
   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
@@ -238,23 +262,32 @@ async function grab(url,tick){
   const rd=r.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);tick?.(value.length)}
   const im=new Image();im.src=URL.createObjectURL(new Blob(parts,{type:'image/webp'}));await im.decode();URL.revokeObjectURL(im.src);return im}
 function images(i,tick){
-  if(!pend.has(i)){const id='img/'+ROOMS[i].id;const p=Promise.all(['','-material','-zona'].map(s=>grab(id+s+'.webp',tick)));p.catch(()=>pend.delete(i));pend.set(i,p)}
+  if(!pend.has(i)){const id='img/'+ROOMS[i].id;const p=Promise.all(['','-material','-zona','-eski','-bosh','-qism','-orqa'].map(s=>grab(id+s+'.webp',tick)));p.catch(()=>pend.delete(i));pend.set(i,p)}
   return pend.get(i)}
 async function room(i,tick){
   if(pack.has(i))return;
   const im=await images(i,tick);if(pack.has(i))return;
   const h=document.createElement('canvas');h.width=688;h.height=384;const x=h.getContext('2d',{willReadFrequently:true});x.drawImage(im[2],0,0,688,384);
-  pack.set(i,{t:im.map(m=>tex(slim(m))),hit:x.getImageData(0,0,688,384).data});
+  pack.set(i,{t:im.map((m,i)=>tex(slim(m,i))),hit:x.getImageData(0,0,688,384).data});
 }
 const fit=(r=S.r)=>{const a=W/H,b=16/9;if(a>b){const h=b/a;return[1,h,.5,Math.min(1-h/2,Math.max(h/2,ROOMS[r].y))]};const w=a/b;return[w,1,w/2+(1-w)*pan,.5]};
-function draw(t,r=S.r,c=S.c[r]){
+// where each piece of furniture comes from (x, y), in the order they land; the numbers match img/<room>-qism.webp
+const FALL=[
+ [[0,-1],[0,-.95],[0,-.95],[0,-.95],[0,-.95],[0,-.95]],
+ [[0,-1],[0,-1],[0,.45],[0,-.85],[-.2,0],[0,-1]],
+ [[0,-1.05],[0,-.9],[0,-.9],[0,-.9],[0,.35],[9,9]],
+ [[0,-1],[0,-.85],[0,-.85],[0,-.85],[-.3,0],[.3,0]]];
+const TURN=[[5,0,1,2,3,4],[3,1,0,4,5,1],[4,1,2,3,0,5],[5,2,3,4,0,1]];
+const land=(r,b)=>FALL[r].flatMap(([x,y],i)=>{const t=Math.min(1,Math.max(0,(b-.26-TURN[r][i]*.074)/.25)),k=(1-t)**3;return t?[x*k,y*k]:[9,9]});
+function draw(t,r=S.r,c=S.c[r],bld=1){
   const R=ROOMS[r],p=pack.get(r);if(!p)return;
-  p.t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});
+  p.t.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+(i<3?i:i+1));gl.bindTexture(gl.TEXTURE_2D,x)});
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,prev);
-  gl.uniform4fv(U.uC,R.opt.flatMap((o,z)=>{const q=o[c[z]];return[lin(q[1]),lin(q[2]),lin(q[3]),q[4]||0]}));
+  gl.uniform4fv(U.uC,R.opt.flatMap((o,z)=>{if(!c)return[1,1,1,3];const q=o[c[z]];return[lin(q[1]),lin(q[2]),lin(q[3]),q[4]||0]}));
   gl.uniform3fv(U.uF,R.F);gl.uniform3fv(U.uW,R.W);gl.uniform3fv(U.uA,R.A);
   gl.uniform4fv(U.uFit,fit(r));gl.uniform2f(U.uR,W,H);gl.uniform1f(U.uT,t);
   gl.uniform3fv(U.uOn,ani?.on||[0,0,0]);gl.uniform2fv(U.uO,ani?.o||[.5,.5]);gl.uniform1f(U.uRoom,ani?.room?1:0);
+  gl.uniform1f(U.uBuild,bld);if(bld<1)gl.uniform2fv(U.uOff,land(r,bld));
   gl.uniform1f(U.uZoom,ani?.room?1+.06*(1-t)**2:1);
   gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3)}
 const ease=x=>x<.5?2*x*x:1-(2-2*x)**2/2;
@@ -321,29 +354,34 @@ $('size').oninput=link;$('shut').onclick=()=>$('dlg').close();$('dlg').onclick=e
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='Nusxalandi'}catch{$('copy').textContent="Nusxalab bo'lmadi"}};
 
 // ---------- scroll story ----------
-// each step: room, [furniture, stone, wall]. The last step is the visitor's own choice, where the controls appear.
-const STEPS=[[0,[0,0,0]],[0,[4,0,0]],[0,[7,3,1]],[1,[3,0,1]],[1,[7,3,0]],[2,[7,3,1]],[2,[4,0,4]],[3,[7,3,0]],[3,[3,0,0]],null];
+// each step: room, [furniture, stone, wall] (null: as photographed), how much is built (0 old room, 1 finished).
+// The last step is the visitor's own choice, where the controls appear.
+const STEPS=[[0,null,0],[0,null,.36],[0,null,.7],[0,null,1],[0,[4,0,0],1],
+ [1,null,0],[1,null,.5],[1,null,1],[1,[7,3,1],1],
+ [2,null,0],[2,null,.5],[2,null,1],[2,[3,3,1],1],
+ [3,null,0],[3,null,.5],[3,null,1],[3,[7,3,0],1],null];
 const N=STEPS.length-1,HOLD=.3,story=$('story'),stage=$('stage');
-const at=i=>STEPS[i]||[S.r,S.c[S.r]];
+const at=i=>STEPS[i]||[S.r,S.c[S.r],1];
 const mid=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
 const ORG=[[.2,.35],[.8,.6],[.5,.55]];
 let cur=0,run=false,capI=-1,vh=1;
-function layout(){vh=innerHeight;const step=vh*(phone?.75:.85);story.style.height=N*step+vh*1.5+'px';$('tanlash').style.top=N*step+vh*.12+'px';$('xonalar').style.top='0'}
-function caption(i){if(i===capI)return;capI=i;const[r,c]=at(i),R=ROOMS[r],el=$('cap');
+function layout(){vh=innerHeight;const step=vh*(phone?.6:.7);story.style.height=N*step+vh*1.5+'px';$('tanlash').style.top=N*step+vh*.12+'px';$('xonalar').style.top='0'}
+function caption(i){const[r,c,bl]=at(i),old=bl<.3,k=[r,old,old||c].join();if(k===capI)return;capI=k;const R=ROOMS[r],el=$('cap');
   el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw');
-  el.innerHTML=`<h2>${R.name}</h2><ul>${R.z.map((n,z)=>{const o=R.opt[z][c[z]];return`<li><span style="${sw(o)}"></span><small>${n}</small>${o[0]}</li>`}).join('')}</ul>`}
+  el.innerHTML=!c||old?`<h2>${R.name}</h2><p>${old?"Ta'mirdan oldin":'Yangi mebel'}</p>`:`<h2>${R.name}</h2><ul>${R.z.map((n,z)=>{const o=R.opt[z][c[z]];return`<li><span style="${sw(o)}"></span><small>${n}</small>${o[0]}</li>`}).join('')}</ul>`}
 function setCfg(on){if(on===cfg)return;cfg=on;stage.classList.toggle('cfg',on);$('dock').inert=!on;if(!on){stop();ani=null;pan=.5}last=''}
 function paint(x){
-  const i=Math.min(N-1,Math.floor(x)),f=calm.matches?+(x-i>.5):mid(HOLD,1,x-i),a=at(i),b=at(i+1);
+  const i=Math.min(N-1,Math.floor(x)),a=at(i),b=at(i+1),grow=a[2]!==b[2]&&a[0]===b[0],f=calm.matches?+(x-i>.5):grow?x-i:mid(HOLD,1,x-i);
   caption(f>.5?i+1:i);
   const key=[i,f.toFixed(4),pack.size,W,H,S.r,S.c[S.r]].join();if(key===last||!W)return;last=key;
   if(!pack.has(a[0]))return;
+  if(grow){ani=null;return draw(1,a[0],a[1],a[2]+(b[2]-a[2])*f)}
   if(f<=0||!pack.has(b[0])){ani=null;return draw(1,...a)}
   if(f>=1){ani=null;return draw(1,...b)}
   ani=null;draw(1,...a);keep();
-  const room=a[0]!==b[0];ani={room,o:room?[.5,.55]:ORG[i%3],on:a[1].map((v,z)=>+(v!==b[1][z])),scrub:1};draw(f,...b);ani=null}
+  const room=a[0]!==b[0];ani={room,o:room?[.5,.55]:ORG[i%3],on:[0,1,2].map(z=>+((a[1]||[-1,0,0])[z]!==(b[1]||[-1,0,0])[z])),scrub:1};draw(f,...b);ani=null}
 function tick(force){
-  const top=story.getBoundingClientRect().top-64,step=vh*(phone?.75:.85),goal=Math.min(N,Math.max(0,-top/step));
+  const top=story.getBoundingClientRect().top-64,step=vh*(phone?.6:.7),goal=Math.min(N,Math.max(0,-top/step));
   // follow the scroll smoothly, at the same speed on slow and fast screens; long jumps skip the rooms in between
   const now=performance.now(),k=1-Math.exp(-Math.min(120,now-(tick.t||now-16))/110);tick.t=now;
   if(Math.abs(goal-cur)>1.6)cur=goal-Math.sign(goal-cur)*.7;
@@ -370,7 +408,7 @@ async function start(d){
   setup();
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();fail('Sahifani yangilang')});
   let got=0;
-  try{await room(0,n=>{got+=n;$('bar').firstChild.style.transform=`scaleX(${Math.min(1,got/1.05e6)})`})}
+  try{await room(0,n=>{got+=n;$('bar').firstChild.style.transform=`scaleX(${Math.min(1,got/891792)})`})}
   catch(e){console.error(e);return fail("Rasmlar yuklanmadi. Internetni tekshirib, sahifani yangilang.")}
   size();const ro=new ResizeObserver(size);ro.observe(cv);last='';tick(true);$('load').classList.add('off');
   for(let i=1;i<ROOMS.length;i++)await room(i).then(()=>{last='';wake()}).catch(()=>{})}
