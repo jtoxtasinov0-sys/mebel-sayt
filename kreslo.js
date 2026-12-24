@@ -79,16 +79,34 @@ function canvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.heig
 function tile(w,seed){const r=rng(seed),g=Array.from({length:w*w},r);return(x,y,f)=>{x=x*f;y=y*f;const xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi,a=u*u*(3-2*u),b=v*v*(3-2*v),G=(i,j)=>g[((j%f+f)%f)*w+((i%f+f)%f)];
   return(G(xi,yi)*(1-a)+G(xi+1,yi)*a)*(1-b)+(G(xi,yi+1)*(1-a)+G(xi+1,yi+1)*a)*b}}
 const tex=(c,srgb)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
-function velvet(){const n=tile(256,7),r=rng(3);
-  const map=canvas(512,512,(d,w)=>{for(let i=0;i<w*w;i++){const x=i%w/w,y=(i/w|0)/w,k=.5*n(x,y,4)+.3*n(x,y,9)+.2*n(x,y,24),v=218+36*k+(r()-.5)*14;d.set([v,v,v,255],i*4)}});
-  const bump=canvas(512,512,(d,w)=>{for(let i=0;i<w*w;i++){const x=i%w/w,y=(i/w|0)/w,v=110+90*r()*(.5+n(x,y,64)*.5)+40*n(x,y,128);d.set([v,v,v,255],i*4)}});
-  return[tex(map,true),tex(bump)]}
-function wood(){const n=tile(256,11);return tex(canvas(256,512,(d,w,h)=>{for(let i=0;i<w*h;i++){const x=i%w/w,y=(i/w|0)/h,b=n(x,y,3)*.9+n(x,y,6)*.3,g=.5+.5*sin((x*5+b)*PI*2),f=n(x*1,y*.06,96),v=150+60*g*.6+55*f;d.set([v,v,v,255],i*4)}}),true)}
+// photographed materials: img/tekstura-<name>.webp, w and h = how often the picture repeats
+const L=new T.TextureLoader(),pending=[];
+const photo=(name,w=1,h=w)=>{let ok;pending.push(new Promise(f=>ok=f));const t=L.load(`img/tekstura-${name}.webp`,()=>ok(),undefined,()=>ok());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w,h);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const loaded=()=>Promise.all(pending);
+
+// ---------- the chair itself ----------
+export function model(q){
+  const vm=photo('baxmal',1.25);
+  const fab=new T.MeshPhysicalMaterial({map:vm,bumpMap:vm,bumpScale:.7,roughness:.92,sheen:1,sheenRoughness:.34,envMapIntensity:.8});
+  const pip=fab.clone();pip.map=pip.bumpMap=null;
+  const wd=new T.MeshPhysicalMaterial({map:photo('yongoq-kul',1,1.6),roughness:.46,clearcoat:.18,clearcoatRoughness:.5});
+  const C=new T.Group();const parts=[];
+  const part=(name,from,...ms)=>{const g=new T.Group();g.name=name;for(const m of ms){m.castShadow=m.receiveShadow=true;g.add(m)}g.userData.from=new T.Vector3(...from);C.add(g);parts.push(g);return g};
+  part('suyanchiq',[0,.36,-.22],new T.Mesh(shell(q),fab),new T.Mesh(piping(q),pip),
+    ...BTN.map(([s,v])=>{const m=new T.Mesh(new T.SphereGeometry(.0105,14,10),pip),n=normal(s,v,new T.Vector3());mid(s,v,m.position).addScaledVector(n,-.037);return m}));
+  part('orindiq',[0,.12,.34],new T.Mesh(seat(q),fab),new T.Mesh(seatPiping(),pip),
+    ...DIM.map(([x,z])=>{const m=new T.Mesh(new T.SphereGeometry(.0105,14,10),pip);m.scale.y=.6;m.position.set(x,SY+SH+.0,z+.02);return m}));
+  for(const k of[-1,1]){
+    part('old-oyoq',[k*.26,-.14,.2],new T.Mesh(leg([[k*.235,.27,.285],[k*.236,.13,.287],[k*.238,0,.29]],()=>.028,q),wd));
+    part('orqa-oyoq',[k*.3,-.12,-.26],new T.Mesh(leg([[k*.258,.39,-.222],[k*.284,.29,-.262],[k*.296,.19,-.29],[k*.308,.09,-.322],[k*.322,0,-.352]],u=>.031-.006*u+.004*sin(u*PI),q),wd))}
+  return{C,parts,fab,pip,wd}}
+export const sheen=(m,c)=>{m.color.copy(c);m.sheenColor.copy(c).multiplyScalar(2.1).lerp(new T.Color('#fff4e6'),.13)};
+export{T,rng,tile,canvas,tex,geo,clamp,smooth,photo,loaded};
 
 // ---------- the scene ----------
 export function kreslo(cv,{phone=false,calm=false}={}){
   const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
-  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.06;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.06;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
   const S=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,20),q=phone?.75:1;
   // soft studio: a warm room with bright panels, used only for reflections and fill light
   {const E=new T.Scene();E.add(new T.Mesh(new T.SphereGeometry(6,32,16),new T.MeshBasicMaterial({color:new T.Color(.62,.55,.48),side:T.BackSide})));
@@ -98,19 +116,7 @@ export function kreslo(cv,{phone=false,calm=false}={}){
   const sun=new T.DirectionalLight('#ffe9cf',2.1);sun.position.set(-2.1,3.1,2.2);sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?1024:2048);Object.assign(sun.shadow.camera,{left:-1.1,right:1.1,top:1.5,bottom:-.8,near:.5,far:8});sun.shadow.radius=7;sun.shadow.normalBias=.012;S.add(sun);
   const rim=new T.DirectionalLight('#ffd3ab',1.1);rim.position.set(2.4,1.7,-2.6);S.add(rim);
 
-  const[vm,vb]=velvet();vm.repeat.set(1.3,1.3);vb.repeat.set(5,5);
-  const fab=new T.MeshPhysicalMaterial({map:vm,bumpMap:vb,bumpScale:.5,roughness:.92,sheen:1,sheenRoughness:.34,envMapIntensity:.8});
-  const pip=fab.clone();pip.map=pip.bumpMap=null;
-  const wd=new T.MeshPhysicalMaterial({map:wood(),roughness:.46,clearcoat:.18,clearcoatRoughness:.5});
-  const C=new T.Group();S.add(C);const parts=[];
-  const part=(name,from,...ms)=>{const g=new T.Group();g.name=name;for(const m of ms){m.castShadow=m.receiveShadow=true;g.add(m)}g.userData.from=new T.Vector3(...from);C.add(g);parts.push(g);return g};
-  part('suyanchiq',[0,.36,-.22],new T.Mesh(shell(q),fab),new T.Mesh(piping(q),pip),
-    ...BTN.map(([s,v])=>{const m=new T.Mesh(new T.SphereGeometry(.0105,14,10),pip),n=normal(s,v,new T.Vector3());mid(s,v,m.position).addScaledVector(n,-.037);return m}));
-  part('orindiq',[0,.12,.34],new T.Mesh(seat(q),fab),new T.Mesh(seatPiping(),pip),
-    ...DIM.map(([x,z])=>{const m=new T.Mesh(new T.SphereGeometry(.0105,14,10),pip);m.scale.y=.6;m.position.set(x,SY+SH+.0,z+.02);return m}));
-  for(const k of[-1,1]){
-    part('old-oyoq',[k*.26,-.14,.2],new T.Mesh(leg([[k*.235,.27,.285],[k*.236,.13,.287],[k*.238,0,.29]],()=>.028,q),wd));
-    part('orqa-oyoq',[k*.3,-.12,-.26],new T.Mesh(leg([[k*.258,.39,-.222],[k*.284,.29,-.262],[k*.296,.19,-.29],[k*.308,.09,-.322],[k*.322,0,-.352]],u=>.031-.006*u+.004*sin(u*PI),q),wd))}
+  const{C,parts,fab,pip,wd}=model(q);S.add(C);
   // floor: soft contact shade plus the real shadow
   const fl=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({color:'#5a3520',opacity:.17}));fl.rotation.x=-PI/2;fl.receiveShadow=true;S.add(fl);
   const bc=document.createElement('canvas');bc.width=bc.height=256;{const x=bc.getContext('2d'),g=x.createRadialGradient(128,128,8,128,128,126);g.addColorStop(0,'rgba(74,42,24,.55)');g.addColorStop(.55,'rgba(74,42,24,.2)');g.addColorStop(1,'rgba(74,42,24,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
@@ -135,7 +141,7 @@ export function kreslo(cv,{phone=false,calm=false}={}){
   cv.onpointermove=e=>{if(!drag)return;v.ty=drag.a+(e.clientX-drag.x)*.0095;v.tp=clamp(drag.b+(e.clientY-drag.y)*.004,-.02,.95)};
   cv.onpointerup=cv.onpointercancel=()=>drag=null;
   cv.onkeydown=e=>{const d={ArrowLeft:-.3,ArrowRight:.3}[e.key];if(d){spin=false;v.ty+=d;e.preventDefault()}};
-  new ResizeObserver(size).observe(cv);size();
+  new ResizeObserver(size).observe(cv);size();loaded().then(()=>need=true);
   return{v,draw,fabric(c){goal.set(c)},legs(c){gw.set(c)},open(x){if(abs(x-v.open)>.0005){v.open=x;need=true}},
     view(yaw,pitch){spin=false;v.yaw=v.ty=yaw;v.pitch=v.tp=pitch;need=true},
     play(x){if(x&&!on){on=true;last=performance.now();need=true;requestAnimationFrame(frame)}else if(!x)on=false}}}
